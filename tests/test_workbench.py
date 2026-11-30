@@ -245,6 +245,20 @@ def test_index_and_embed_are_one_workbench_tag_over_the_vendored_kit(site):
     assert 'id="host-slot"' in embed and "no-url" in embed
 
 
+def test_index_and_embed_follow_the_scheme_and_honour_a_data_theme_pin(coverage, picks, tmp_path):
+    # WHY (Zach, 2026-11-30, "I cannot clearly see this on dark mode"): the host chrome around the workbench follows the
+    # OS scheme and data-ui's <html data-theme="light|dark"> pin; no colour is hard-coded on an element, so none can
+    # stay light in dark. The rendered contrast is measured by data-ui's tools/theme_check.py.
+    (tmp_path / "kit").mkdir()
+    write_workbench(coverage, picks, tmp_path / "site", kit="../kit")
+    for name in ("index.html", "embed.html"):
+        style = (tmp_path / "site" / name).read_text("utf-8").split("<style>")[1].split("</style>")[0]
+        assert "@media (prefers-color-scheme: dark)" in style and ':root:not([data-theme="light"])' in style, name
+        assert ':root[data-theme="dark"]' in style and ':root[data-theme="light"]' in style, name
+        rules = [line for line in style.splitlines() if not line.lstrip().startswith((":root", "--", "/*", "("))]
+        assert not [r for r in rules if re.search(r"(color|background):\s*#", r)], (name, "a hard-coded colour")
+
+
 def test_without_a_split_the_support_tab_is_left_out(picks, tmp_path):
     coverage = analyze(picks, ranges=RANGES, pairs=PAIRS, group_by="item")
     (tmp_path / "kit").mkdir()

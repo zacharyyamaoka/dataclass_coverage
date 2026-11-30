@@ -426,16 +426,21 @@ _INDEX = """<!doctype html>
 <link rel="icon" href="data:,">  <!-- WHY: no /favicon.ico request, so the console stays clean -->
 <link rel="stylesheet" href="{kit}/data-ui.css">
 <style>
+  /* WHY tokens on :root, set three ways: the page follows the OS scheme, and <html data-theme="light|dark"> pins it
+     (data-ui's convention, which its workbench already honours), so the host's own header switches with it. The light
+     values are the page's colours before dark mode existed; dark is additive. */
+  :root {{ color-scheme: light dark; --host-bg: #fff; --host-fg: #1f2328; --host-muted: #57606a; }}
+  @media (prefers-color-scheme: dark) {{
+    :root:not([data-theme="light"]) {{ --host-bg: #111113; --host-fg: #e6edf3; --host-muted: #9198a1; }}
+  }}
+  :root[data-theme="light"] {{ color-scheme: light; }}
+  :root[data-theme="dark"] {{ color-scheme: dark; --host-bg: #111113; --host-fg: #e6edf3; --host-muted: #9198a1; }}
   html, body {{ margin: 0; }}
-  body {{ font: 14px/1.4 system-ui, sans-serif; background: #fff; color: #1f2328; }}
+  body {{ font: 14px/1.4 system-ui, sans-serif; background: var(--host-bg); color: var(--host-fg); }}
   header {{ display: flex; align-items: baseline; gap: 12px; padding: 10px 16px 6px; min-width: 0; }}
   header h1 {{ font-size: 16px; margin: 0; white-space: nowrap; }}
-  header p {{ margin: 0; color: #57606a; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+  header p {{ margin: 0; color: var(--host-muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
   data-workbench {{ display: block; --data-height: calc(100vh - 44px); }}
-  @media (prefers-color-scheme: dark) {{
-    body {{ background: #111113; color: #e6edf3; }}
-    header p {{ color: #9198a1; }}
-  }}
 </style>
 </head>
 <body>
@@ -457,22 +462,31 @@ _EMBED = """<!doctype html>
 <link rel="icon" href="data:,">  <!-- WHY: no /favicon.ico request, so the console stays clean -->
 <link rel="stylesheet" href="{kit}/data-ui.css">
 <style>
-  body {{ margin: 0; font: 14px system-ui, sans-serif; background: #eef0f3; color: #1f2328; }}
-  #host-header {{ height: 48px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #1f2937; color: #fff; }}
+  /* WHY tokens on :root, set three ways: the host follows the OS scheme, and <html data-theme="light|dark"> pins it
+     (data-ui's convention), so a host app that switches its theme switches this whole page, not only the workbench.
+     WHY the header is light in light mode (it was a fixed dark #1f2937 bar): a page that stays dark at the top under a
+     light scheme reads as not switching, and data-ui's theme check measures exactly that; in dark it is the old bar. */
+  :root {{ color-scheme: light dark;
+    --host-bg: #eef0f3; --host-fg: #1f2328; --host-muted: #57606a; --host-panel: #fff; --host-border: #d0d7de;
+    --host-on: #eef2ff; --host-bar: #f6f8fa; --host-bar-fg: #1f2328; }}
+  @media (prefers-color-scheme: dark) {{
+    :root:not([data-theme="light"]) {{ --host-bg: #0d1117; --host-fg: #e6edf3; --host-muted: #9198a1; --host-panel: #111113;
+      --host-border: #30363d; --host-on: #1f2a44; --host-bar: #1f2937; --host-bar-fg: #fff; }}
+  }}
+  :root[data-theme="light"] {{ color-scheme: light; }}
+  :root[data-theme="dark"] {{ color-scheme: dark; --host-bg: #0d1117; --host-fg: #e6edf3; --host-muted: #9198a1; --host-panel: #111113;
+    --host-border: #30363d; --host-on: #1f2a44; --host-bar: #1f2937; --host-bar-fg: #fff; }}
+  body {{ margin: 0; font: 14px system-ui, sans-serif; background: var(--host-bg); color: var(--host-fg); }}
+  #host-header {{ height: 48px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--host-bar); color: var(--host-bar-fg);
+    border-bottom: 1px solid var(--host-border); box-sizing: border-box; }}
   #host-main {{ display: flex; }}
-  #host-sidebar {{ width: 200px; min-height: calc(100vh - 48px); background: #fff; border-right: 1px solid #d0d7de; padding: 12px; box-sizing: border-box; }}
-  #host-sidebar div {{ padding: 6px 8px; border-radius: 6px; color: #57606a; }}
-  #host-sidebar div.on {{ background: #eef2ff; color: #1f2328; }}
+  #host-sidebar {{ width: 200px; min-height: calc(100vh - 48px); background: var(--host-panel); border-right: 1px solid var(--host-border); padding: 12px; box-sizing: border-box; }}
+  #host-sidebar div {{ padding: 6px 8px; border-radius: 6px; color: var(--host-muted); }}
+  #host-sidebar div.on {{ background: var(--host-on); color: var(--host-fg); }}
   #host-content {{ padding: 20px; }}
   #host-content h2 {{ margin: 0 0 12px; font-size: 16px; }}
-  #host-slot {{ width: 1000px; height: 680px; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; position: relative; }}
+  #host-slot {{ width: 1000px; height: 680px; background: var(--host-panel); border: 1px solid var(--host-border); border-radius: 8px; overflow: hidden; position: relative; }}
   #host-slot > data-workbench {{ height: 100%; }}
-  @media (prefers-color-scheme: dark) {{
-    body {{ background: #0d1117; color: #e6edf3; }}
-    #host-sidebar, #host-slot {{ background: #111113; border-color: #30363d; }}
-    #host-sidebar div {{ color: #9198a1; }}
-    #host-sidebar div.on {{ background: #1f2a44; color: #e6edf3; }}
-  }}
 </style>
 </head>
 <body>
